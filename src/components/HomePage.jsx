@@ -1,69 +1,48 @@
 import { useSavedDestinations } from "../hooks/useSavedDestinations.js";
 import { useEffect, useState } from "react";
-import { destinations } from "../data/destinations.js";
-import { destinations as featuredDestinations } from "../data/destinations.js";
 import { fetchCities, fetchCountries } from "../services/cityCatalogService.js";
 import HomeDestinationCard from "./HomeDestinationCard.jsx";
 import "./HomePage.css";
+import { useInfiniteQuery } from "@tanstack/react-query";
 
 function HomePage() {
   const [search, setSearch] = useState("");
   const [country, setCountry] = useState("all");
   const [sortOrder, setSortOrder] = useState("population");
   // AI-assisted - see AI-USAGE.md #4
-  const {saved, isSaved, toggleSaved } = useSavedDestinations();
+  const { saved, isSaved, toggleSaved } = useSavedDestinations();
   const [expandedIds, setExpandedIds] = useState([]);
 
-  const [destinations, setDestinations] = useState(featuredDestinations);
-  const [cityStatus, setCityStatus] = useState("loading");
-  // keep the submitted search separate so typing does not fetch cities on every keystroke
   const [request, setRequest] = useState({
     search: "",
     country: "all",
     sortOrder: "population",
-    offset: 0,
   });
-  const [nextOffset, setNextOffset] = useState(null);
 
-  // AI-assisted - see AI-USAGE.md #4 and #5
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadCities() {
-      try {
-        const page = await fetchCities({
-          search: request.search,
-          country: request.country,
-          offset: request.offset,
-          signal: controller.signal,
-          sortOrder: request.sortOrder,
-        });
-
-        // ignore this response if the user has already started another search
-        if (controller.signal.aborted) return;
-
-        setDestinations((current) => {
-          	// a new search replaces the cards and load more keeps the cards already on screen
-          const combined = request.offset === 0
-            ? page.cities
-            : [...current, ...page.cities];
-          // use the city id to keep duplicate cards out of the results
-          return [...new Map(combined.map((city) => [city.id, city])).values()];
-        });
-        setNextOffset(page.nextOffset);
-        setCityStatus("ready");
-      } catch (error) {
-        if (controller.signal.aborted) return;
-
-        console.error("Could not load destinations:", error);
-        setCityStatus("error");
-      }
-    }
-
-    loadCities();
-    // cancel the old request when the search filters or page changes
-    return () => controller.abort();
-  }, [request]);
+  const {
+    data,
+    isPending,
+    isLoadingError,
+    isFetchNextPageError,
+    isFetching,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+    refetch,
+  } = useInfiniteQuery({
+    queryKey: ["home-cities", request.search, request.country, request.sortOrder],
+    queryFn: ({ pageParam, signal }) =>
+      fetchCities({
+        search: request.search,
+        country: request.country,
+        sortOrder: request.sortOrder,
+        offset: pageParam,
+        signal,
+      }),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => lastPage.nextOffset,
+    staleTime: 2 * 60 * 1000,
+  });
 
   const [countries, setCountries] = useState([]);
 
@@ -80,7 +59,10 @@ function HomePage() {
     return () => controller.abort();
   }, []);
 
-  const visibleDestinations = destinations;
+  const cities = data?.pages.flatMap((page) => page.cities) ?? [];
+  const visibleDestinations = [
+    ...new Map(cities.map((city) => [city.id, city])).values(),
+  ];
 
   function toggleDetails(id) {
     setExpandedIds((current) =>
@@ -90,17 +72,12 @@ function HomePage() {
     );
   }
 
-  // start at the first page whenever the search or filters change
   function startCitySearch(query, selectedCountry, direction = sortOrder) {
     setExpandedIds([]);
-    setDestinations([]);
-    setNextOffset(null);
-    setCityStatus("loading");
     setRequest({
       search: query.trim(),
       country: selectedCountry,
       sortOrder: direction,
-      offset: 0,
     });
   }
 
@@ -133,13 +110,6 @@ function HomePage() {
     startCitySearch(request.search, selectedCountry);
   }
 
-  function handleLoadMore() {
-    if (nextOffset === null || cityStatus === "loading") return;
-
-    setCityStatus("loading");
-    // keep the current search and filters when requesting the next page
-    setRequest((current) => ({ ...current, offset: nextOffset }));
-  }
 
   return (
     <main className="home-main">
@@ -206,13 +176,17 @@ function HomePage() {
         <h2 id="explore-title">Explore Destinations</h2>
 
         <p role="status">
-          {cityStatus === "loading" &&
-            (request.offset === 0 ? "Loading cities…" : "Loading more cities…")}
-          {cityStatus === "error" &&
-            (request.offset > 0
-              ? "Could not load more cities. Try again."
-              : "Could not load cities. Try searching again.")}
+          {isPending && "Loading cities…"}
+          {isLoadingError && "Could not load cities."}
+          {isFetchingNextPage && "Loading more cities…"}
+          {isFetchNextPageError && "Could not load more cities. Click Load more to retry."}
         </p>
+
+        {isLoadingError && (
+          <button className="home-button" type="button" onClick={() => refetch()}>
+            Retry
+          </button>
+        )}
 
         <p className="home-results-status" aria-live="polite">
           Showing {visibleDestinations.length}{" "}
@@ -233,27 +207,20 @@ function HomePage() {
               />
             ))}
           </div>
-        ) : cityStatus === "ready" ? (
+        ) : data ? (
           <p className="home-empty-state" role="status">
             No destinations match those filters. Try another search.
           </p>
         ) : null}
 
-        {request.offset > 0 && (
-          <p role="status">
-            {cityStatus === "loading" && "Loading more destinations…"}
-            {cityStatus === "error" && "Could not load more destinations. Click Load more to retry."}
-          </p>
-        )}
-
-        {nextOffset !== null && (
+        {hasNextPage && (
           <button
             className="home-button home-load-more"
             type="button"
-            onClick={handleLoadMore}
-            disabled={cityStatus === "loading"}
+            onClick={() => fetchNextPage()}
+            disabled={isFetching}
           >
-            {cityStatus === "loading" ? "Loading…" : "Load more"}
+            {isFetchingNextPage ? "Loading…" : "Load more"}
           </button>
         )}
       </section>

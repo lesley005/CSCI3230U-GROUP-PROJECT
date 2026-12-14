@@ -1,8 +1,23 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render as testingLibraryRender, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, expect, test, vi } from "vitest";
 import HomePage from "../src/components/HomePage.jsx";
 import { fetchCities, fetchCountries } from "../src/services/cityCatalogService.js";
+
+function render(ui) {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: { retry: false },
+    },
+  });
+
+  return testingLibraryRender(
+    <QueryClientProvider client={queryClient}>
+      {ui}
+    </QueryClientProvider>
+  );
+}
 
 // use predictable catalog responses so the tests can run without the live api
 vi.mock("../src/services/cityCatalogService.js", () => ({
