@@ -1,7 +1,7 @@
-
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import DestinationDetailsRoute from "../src/components/DestinationDetailsRoute.jsx";
 import { getGeoNamesDestination, getGeoNamesPlaces } from "../src/services/geoNamesDetailService.js";
 
@@ -14,21 +14,30 @@ vi.mock("../src/services/destinationService.ts", () => ({
   getCityDetails: vi.fn()
 }));
 
+vi.mock("../src/services/cityArticleService.js", () => ({
+  addCityArticles: vi.fn(async (cities) => cities)
+}));
+
 function renderDestination(id) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } }
+  });
   return render(
-    <MemoryRouter initialEntries={[`/destinations/${id}`]}>
-      <Routes>
-        <Route
-          path="/destinations/:id"
-          element={<DestinationDetailsRoute />}
-        />
-      </Routes>
-    </MemoryRouter>
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={[`/destinations/${id}`]}>
+        <Routes>
+          <Route
+            path="/destinations/:id"
+            element={<DestinationDetailsRoute />}
+          />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>
   );
 }
 
 beforeEach(() => {
-  vi.resetAllMocks();
+  vi.clearAllMocks();
   getGeoNamesPlaces.mockResolvedValue({
     activities: [],
     restaurants: []
@@ -101,18 +110,21 @@ describe("GeoNames destination routes", () => {
     expect(await screen.findByText("Error 404")).toBeTruthy();
   });
 
-  it("cancels the GeoNames request when leaving the page", () => {
+  it("cancels the GeoNames request when leaving the page", async () => {
     getGeoNamesDestination.mockImplementation(
       () => new Promise(() => {})
     );
 
     const { unmount } = renderDestination("geonames-2988507");
+
+    // the query starts its request just after the first render
+    await vi.waitFor(() => expect(getGeoNamesDestination).toHaveBeenCalled());
     const signal = getGeoNamesDestination.mock.calls[0][1];
 
     expect(signal.aborted).toBe(false);
 
     unmount();
 
-    expect(signal.aborted).toBe(true);
+    await vi.waitFor(() => expect(signal.aborted).toBe(true));
   });
 });
