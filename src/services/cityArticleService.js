@@ -1,23 +1,53 @@
+const SERVER_URL = import.meta.env.VITE_WIKI_SERVER_URL || "http://localhost:3000/api/wiki";
+
 async function queryWiki(domain, params, signal) {
-  // give each wikimedia request six seconds so a slow response cannot hold up the search indefinitely
-  const timeout = AbortSignal.timeout(6000);
+  signal?.throwIfAborted();
+
+  const controller = new AbortController();
+  const cancelRequest = () => controller.abort();
+
+  signal?.addEventListener("abort", cancelRequest, { once: true });
+
+  const timeout = setTimeout(() => {
+    controller.abort();
+  }, 6500);
+
   const query = new URLSearchParams({
+    domain,
     action: "query",
     format: "json",
     formatversion: "2",
-    origin: "*",
     ...params,
   });
 
-  const response = await fetch(`https://${domain}/w/api.php?${query}`, {
-    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-  });
+  try {
+    const response = await fetch(`${SERVER_URL}?${query}`, {
+      signal: controller.signal,
+    });
 
-  if (!response.ok) throw new Error(`Wikimedia request failed (${response.status})`);
+    if (!response.ok) {
+      throw new Error(`Wikimedia request failed (${response.status})`);
+    }
 
-  const data = await response.json();
-  if (data.error) throw new Error(data.error.info);
-  return data.query;
+    const data = await response.json();
+    signal?.throwIfAborted();
+
+    if (data.error) {
+      throw new Error(data.error.info);
+    }
+
+    return data.query;
+  } catch (error) {
+    if (signal?.aborted) {
+      throw error;
+    }
+
+    console.warn(`Wiki endpoint failed (${SERVER_URL}):`, error);
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener("abort", cancelRequest);
+  }
 }
 
 // check coordinates so cities with the same name get the right photos
@@ -72,13 +102,13 @@ export async function addCityArticles(cities, signal) {
 
   const filenames = [...new Set(matches
     .filter((article) => {
-        if (!article?.thumbnail || !article.pageimage) return false;
+      if (!article?.thumbnail || !article.pageimage) return false;
 
-        // skip svg images and filenames that look like maps
-        const name = article.pageimage.replaceAll("_", " ");
+      // skip svg images and filenames that look like maps
+      const name = article.pageimage.replaceAll("_", " ");
 
-        return !/\.svg$/i.test(name)
-            && !/\b(map|locator|locatiekaart|carte|karte|harta|plan)\b/i.test(name);
+      return !/\.svg$/i.test(name)
+        && !/\b(map|locator|locatiekaart|carte|karte|harta|plan)\b/i.test(name);
     })
     .map((article) => `File:${article.pageimage}`))];
 
