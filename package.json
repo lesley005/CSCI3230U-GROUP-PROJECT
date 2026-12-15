@@ -5,7 +5,7 @@
   "scripts": {
     "test": "vitest run",
     "dev": "vite src",
-    "build": "cross-env VITE_OVERPASS_SERVER_URL=\"https://csci3230.duckdns.org/api/overpass\" vite build src",
+    "build": "cross-env VITE_OVERPASS_SERVER_URL=\"https://csci3230.duckdns.org/api/overpass\" VITE_WIKI_SERVER_URL=\"https://csci3230.duckdns.org/api/wiki\" vite build src",
     "preview": "vite preview src"
   },
   "devDependencies": {
