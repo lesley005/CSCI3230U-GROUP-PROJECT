@@ -8,8 +8,10 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-const cache = new Map<string, [number, string]>();
-const CACHE_FILE = path.join(
+const PORT: number = parseInt(process.env.PORT) || 3000;
+
+const overpass_cache = new Map<string, [number, string]>();
+const OVERPASS_CACHE_FILE = path.join(
   process.env.CACHE_DIR || "cache",
   "overpass_cache.json",
 );
@@ -36,19 +38,18 @@ const OVERPASS_ENDPOINTS: [string, string][] = [
   ["overpass-api.de/api/interpreter", "overpass-api.de"],
 ];
 
-async function on_api_request(req: Request, res: Response) {
-  const { query } = req.body;
-
-  if (cache.has(query)) {
-    console.log(`Cache hit: ${query}`);
-    const cached_data = cache.get(query);
+async function on_overpass_request(req: Request, res: Response) {
+  const { query } = req.body as { query: string };
+  if (overpass_cache.has(query)) {
+    console.log(`Cache hit: ${query.substring(0, 100)}...`);
+    const cached_data = overpass_cache.get(query);
     const current_date = Date.now();
     if (current_date <= cached_data[0]) {
       return res.json(cached_data[1]);
     }
     console.log("Cached data expired, refreshing...");
   } else {
-    console.log(`Cache miss: ${query}...`);
+    console.log(`Cache miss: ${query.substring(0, 100)}...`);
   }
 
   for (const endpoint of OVERPASS_ENDPOINTS) {
@@ -61,12 +62,13 @@ async function on_api_request(req: Request, res: Response) {
             Referer: "https://" + endpoint[1],
             Origin: "https://" + endpoint[1],
           },
+          timeout: 10000,
         },
       );
       // console.log(response);
       if (response.data && response.data.elements) {
         const expiration_date = Date.now() + CACHE_EXPIRATION;
-        cache.set(query, [expiration_date, response.data]);
+        overpass_cache.set(query, [expiration_date, response.data]);
         return res.json(response.data);
       }
     } catch (error: any) {
@@ -90,7 +92,7 @@ async function on_wiki_request(req: Request, res: Response) {
   const cache_key = `${domain}?${new URLSearchParams(wikiParams as Record<string, string>).toString()}`;
 
   if (wiki_cache.has(cache_key)) {
-    console.log(`Cache hit: ${cache_key}`);
+    console.log(`Cache hit: ${cache_key.substring(0, 100)}...`);
     const cached_data = wiki_cache.get(cache_key);
     const current_date = Date.now();
     if (current_date <= cached_data[0]) {
@@ -98,7 +100,7 @@ async function on_wiki_request(req: Request, res: Response) {
     }
     console.log("Cached data expired, refreshing...");
   } else {
-    console.log(`Cache miss: ${cache_key}...`);
+    console.log(`Cache miss: ${cache_key.substring(0, 100)}...`);
   }
 
   try {
@@ -121,21 +123,19 @@ async function on_wiki_request(req: Request, res: Response) {
   }
 }
 
-const PORT: number = parseInt(process.env.PORT) || 3000;
-
 // CHANGED: Added `target_cache = cache` parameter so both `cache` and `wiki_cache` can be saved
-let cache_file_write_lock = false;
+let cache_file_write_lock = new Map<string, boolean>();
 async function save_cache_to_file(
   filepath: string,
-  target_cache: Map<string, [number, any]> = cache,
+  target_cache: Map<string, [number, any]>,
 ) {
-  if (cache_file_write_lock) {
+  if (cache_file_write_lock.get(filepath)) {
     console.log(
       `Refusing to write to ${filepath} since another write is already active`,
     );
     return;
   }
-  cache_file_write_lock = true;
+  cache_file_write_lock.set(filepath, true);
   try {
     await fs.promises.mkdir(path.dirname(filepath), { recursive: true });
     await fs.promises.writeFile(
@@ -146,14 +146,14 @@ async function save_cache_to_file(
   } catch (error) {
     console.error(`Failed to write cache to file ${filepath}: ${error}`);
   } finally {
-    cache_file_write_lock = false;
+    cache_file_write_lock.delete(filepath)
   }
 }
 
 // CHANGED: Added `target_cache = cache` parameter so both `cache` and `wiki_cache` can be loaded
 async function load_cache_from_file(
   filepath: string,
-  target_cache: Map<string, [number, any]> = cache,
+  target_cache: Map<string, [number, any]>,
 ) {
   try {
     let data = await fs.promises.readFile(filepath, "utf-8");
@@ -174,10 +174,10 @@ async function load_cache_from_file(
 }
 
 async function start() {
-  await load_cache_from_file(CACHE_FILE);
+  await load_cache_from_file(OVERPASS_CACHE_FILE, overpass_cache);
   await load_cache_from_file(WIKI_CACHE_FILE, wiki_cache); // NEW: Load wiki cache
   app.post("/api/overpass", async (req: Request, res: Response) => {
-    on_api_request(req, res);
+    on_overpass_request(req, res);
   });
   // NEW: Register GET /api/wiki route
   app.get("/api/wiki", async (req: Request, res: Response) => {
@@ -188,7 +188,7 @@ async function start() {
   });
 }
 async function stop() {
-  await save_cache_to_file(CACHE_FILE);
+  await save_cache_to_file(OVERPASS_CACHE_FILE, overpass_cache);
   await save_cache_to_file(WIKI_CACHE_FILE, wiki_cache); // NEW: Save wiki cache
   process.exit(0);
 }
