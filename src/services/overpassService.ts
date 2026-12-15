@@ -4,10 +4,8 @@ import type {
   DestinationPointOfInterest
 } from "../types/api";
 
-const OVERPASS_ENDPOINTS = [
-  "https://overpass.private.coffee/api/interpreter",
-  "https://overpass-api.de/api/interpreter"
-];
+//@ts-ignore Property 'env' does not exist on type 'ImportMeta'. (it does)
+const SERVER_URL = import.meta.env.VITE_OVERPASS_SERVER_URL || "http://localhost:3000/api/overpass";
 
 export async function fetchPointsOfInterest(
   lat: number,
@@ -21,7 +19,6 @@ export async function fetchPointsOfInterest(
     `node["amenity"="restaurant"](around:${radiusMeters},${lat},${lon}););` +
     `out body 20;`;
 
-  for (const endpoint of OVERPASS_ENDPOINTS) {
     signal?.throwIfAborted();
 
     const controller = new AbortController();
@@ -37,24 +34,18 @@ export async function fetchPointsOfInterest(
     }, 6500);
 
     try {
-      const response = await fetch(endpoint, {
+      const response = await fetch(SERVER_URL, {
         method: "POST",
         headers: {
-          "Content-Type": "application/x-www-form-urlencoded"
+          "Content-Type": "application/json",
         },
-        body: `data=${encodeURIComponent(overpassQL)}`,
-        signal: controller.signal
+        body: JSON.stringify({ query: overpassQL }),
+        signal: controller.signal,
       });
 
-      if (!response.ok) {
-        console.warn(
-          `Overpass returned ${response.status}. Trying another endpoint.`
-        );
-        continue;
-      }
 
       const data: OverpassResponse = await response.json();
-
+      console.log(data);
       signal?.throwIfAborted();
 
       return data.elements
@@ -81,7 +72,7 @@ export async function fetchPointsOfInterest(
       }
 
       console.warn(
-        `Overpass endpoint failed (${endpoint}):`,
+        `Overpass endpoint failed (${SERVER_URL}):`,
         error
       );
     } finally {
@@ -91,7 +82,7 @@ export async function fetchPointsOfInterest(
         cancelRequest
       );
     }
-  }
+
 
   signal?.throwIfAborted();
 

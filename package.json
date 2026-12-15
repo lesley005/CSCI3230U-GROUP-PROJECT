@@ -5,7 +5,7 @@
   "scripts": {
     "test": "vitest run",
     "dev": "vite src",
-    "build": "vite build src",
+    "build": "cross-env VITE_OVERPASS_SERVER_URL=\"https://csci3230.duckdns.org/api/overpass\" vite build src",
     "preview": "vite preview src"
   },
   "devDependencies": {
@@ -13,6 +13,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "cross-env": "^10.1.0",
     "jsdom": "^31.0.1",
     "vite": "^8.3.5",
     "vitest": "^5.1.1"
