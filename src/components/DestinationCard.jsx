@@ -1,29 +1,26 @@
-function DestinationCard({ destination, onRemove }) {
-  const { name, country, image, imageCredit, page } = destination;
+import { Link } from "react-router-dom";
 
-  const cardTop = (
-    <>
-      <span className="destination_label">
-        {name}, {country}
-      </span>
-      <img
-        className="destination_background"
-        src={image}
-        alt={`Picture of ${name}, ${country}`}
-      />
-    </>
-  );
+// AI-assisted - see AI-USAGE.md #8
+function DestinationCard({ destination, onRemove, onPrefetch }) {
+  const { id, name, country, image, imageCredit } = destination;
+
+  // start loading the details as soon as the user points at or tabs to the link
+  const prefetch = () => onPrefetch?.(destination);
 
   return (
     <article className="destination">
-      {/* Link to the city's page when it has one (only Toronto so far) */}
-      {page ? (
-        <a className="destination_link" href={page}>
-          {cardTop}
-        </a>
-      ) : (
-        <div className="destination_link">{cardTop}</div>
-      )}
+      <div className="destination_link">
+        <span className="destination_label">
+          {name}{country && `, ${country}`}
+        </span>
+        {image && (
+          <img
+            className="destination_background"
+            src={image}
+            alt={`Picture of ${name}${country ? `, ${country}` : ""}`}
+          />
+        )}
+      </div>
 
       {imageCredit && (
         <span className="image_credit">
@@ -32,13 +29,24 @@ function DestinationCard({ destination, onRemove }) {
         </span>
       )}
 
-      <button
-        className="wishlist-remove-button"
-        type="button"
-        onClick={() => onRemove(destination.id)}
-      >
-        Remove
-      </button>
+      <div className="wishlist-card-actions">
+        <Link
+          className="wishlist-details-link"
+          to={`/destinations/${encodeURIComponent(id)}`}
+          state={{ destination }}
+          onMouseEnter={prefetch}
+          onFocus={prefetch}
+        >
+          View Details
+        </Link>
+        <button
+          className="wishlist-remove-button"
+          type="button"
+          onClick={() => onRemove(id)}
+        >
+          Remove
+        </button>
+      </div>
     </article>
   );
 }

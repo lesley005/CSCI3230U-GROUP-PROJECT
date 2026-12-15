@@ -46,3 +46,9 @@ Markers in code: `// AI-assisted - see AI-USAGE.md #<n>`.
 - **Files:** `src/scripts/home.jsx`, `src/components/HomePage.jsx`, `tests/HomePage.test.jsx`, `package.json`, `package-lock.json`
 - **Prompt:** `help me understand how TanStack Query caches search results and walk me through adding it to our homepage. i want to keep Load more working and understand what I need to change in the homepage tests`
 - **Kept/changed:** I used the suggested snippets to add a query provider and cache results from our existing city search while keeping Load more working. I updated the homepage tests to use a fresh query client. I checked that Toronto to London to Toronto reused the Toronto results in DevTools. All five homepage tests and the production build passed.
+
+### #8 - Caching + prefetching for Details and Wishlist
+- **Date:** 2026-12-14 · **Member:** Zainab Sohail · **Tool:** Claude (Anthropic)
+- **Files:** `src/queries/destinationQueries.js`, `DestinationDetailsRoute.jsx`, `DestinationCard.jsx`, `Wishlist.jsx`, `tests/WishlistPrefetch.test.jsx`, `tests/Wishlist.test.jsx`, `tests/DestinationDetailsRoute.test.jsx`
+- **Prompt:** Shared the M4 requirements, Rameen's TanStack Query PR and the current DestinationDetailsRoute.jsx, then asked for help building prefetching from the Wishlist.
+- **Kept/changed:** I reviewed the updated tests individually to understand what each one was checking and how it related to the M4 requirements. I checked the expected behaviour for wishlist prefetching, caching, and destination details, then ran the tests to confirm they passed. Most tests were kept as provided, with only minor tweaks needed.
