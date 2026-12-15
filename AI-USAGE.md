@@ -40,3 +40,9 @@ Markers in code: `// AI-assisted - see AI-USAGE.md #<n>`.
 - **Files:** `tests/HomePage.test.jsx`
 - **Prompt:** `Help me write Vitest tests for my homepage and check whether the initial two tests cover the M3 requirements. Explain when mocked API responses are appropriate, and add coverage for search, country filtering, sorting, Load more, loading and empty states, error recovery, and cancellation when a new search starts. I shared the homepage code earlier and later verified the tests and production build locally.`
 - **Kept/changed:** Used mocked catalog responses to test search, country filtering, sorting, Load more, loading and empty states, error recovery, and request cancellation. All five Home tests passed. The full suite reported 30 passed and one itinerary TODO, and the production build succeeded.
+
+### #7 - M4 homepage search caching
+- **Date:** 2026-12-14 · **Member:** Rameen Khan · **Tool:** ChatGPT / GPT-5.6 Luna
+- **Files:** `src/scripts/home.jsx`, `src/components/HomePage.jsx`, `tests/HomePage.test.jsx`, `package.json`, `package-lock.json`
+- **Prompt:** `help me understand how TanStack Query caches search results and walk me through adding it to our homepage. i want to keep Load more working and understand what I need to change in the homepage tests`
+- **Kept/changed:** I used the suggested snippets to add a query provider and cache results from our existing city search while keeping Load more working. I updated the homepage tests to use a fresh query client. I checked that Toronto to London to Toronto reused the Toronto results in DevTools. All five homepage tests and the production build passed.
