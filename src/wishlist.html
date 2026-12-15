@@ -1,40 +1,12 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <!-- the wishlist now lives inside the app at /saved -->
+    <meta http-equiv="refresh" content="0; url=/saved" />
     <title>Wishlist | Journey's Uncharted</title>
-    <link rel="stylesheet" href="/style.css">
   </head>
   <body>
-    <header>
-      <nav id="navbar">
-        <a href="/index.html" class="site-brand">
-          <img
-            class="logo"
-            src="/resources/images/icon.png?v=2"
-            alt="Journey's Uncharted Logo"
-          >
-          <span>Journey's Uncharted</span>
-        </a>
-
-        <div class="header_links">
-          <a href="/destinations.html" class="link inactive">Destinations</a>
-          <a href="/itinerary" class="link inactive">Itinerary</a>
-          <a href="/wishlist.html" class="link active">Wishlist</a>
-        </div>
-      </nav>
-    </header>
-
-    <!-- React renders the wishlist here -->
-    <div id="wishlist-root"></div>
-
-    <footer></footer>
-
-    <!-- Load the React entry point -->
-    <script
-      type="module"
-      src="/scripts/wishlist.jsx"
-    ></script>
+    <a href="/saved">Go to your wishlist</a>
   </body>
 </html>
