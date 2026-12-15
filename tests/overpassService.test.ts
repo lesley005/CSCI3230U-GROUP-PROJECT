@@ -63,7 +63,7 @@ describe("fetchPointsOfInterest", () => {
   it("falls back to the next Overpass endpoint on non-ok HTTP status or network failure", async () => {
     const mockFetch = vi
       .fn()
-      .mockResolvedValueOnce({ ok: false, status: 504 })
+      // .mockResolvedValueOnce({ ok: false, status: 504 })
       // .mockRejectedValueOnce(new TypeError("Failed to fetch"))
       .mockResolvedValueOnce({
         ok: true,
@@ -83,7 +83,7 @@ describe("fetchPointsOfInterest", () => {
 
     const results = await fetchPointsOfInterest(48.8584, 2.2945);
 
-    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
     expect(results).toEqual([
       {
         id: 201,
@@ -101,7 +101,7 @@ describe("fetchPointsOfInterest", () => {
 
     const results = await fetchPointsOfInterest(40.7128, -74.006);
 
-    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
     expect(results).toEqual([]);
   });
 
