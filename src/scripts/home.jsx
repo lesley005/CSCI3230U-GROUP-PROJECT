@@ -6,6 +6,8 @@ import DestinationDetailsRoute from "../components/DestinationDetailsRoute.jsx";
 import { ItineraryPage } from "./itinerary.js";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+// AI-assisted - see AI-USAGE.md #7
+// create one query client so the app can reuse cached results across renders
 const queryClient = new QueryClient();
 createRoot(document.getElementById("home-root")).render(
   <QueryClientProvider client={queryClient}>

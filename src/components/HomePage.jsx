@@ -19,6 +19,9 @@ function HomePage() {
     sortOrder: "population",
   });
 
+  // AI-assisted - see AI-USAGE.md #7
+  // cache results by submitted search, country, and sort order
+  // load more adds another page to the same query
   const {
     data,
     isPending,
@@ -59,6 +62,7 @@ function HomePage() {
     return () => controller.abort();
   }, []);
 
+  // combine the loaded pages and show each city only once
   const cities = data?.pages.flatMap((page) => page.cities) ?? [];
   const visibleDestinations = [
     ...new Map(cities.map((city) => [city.id, city])).values(),

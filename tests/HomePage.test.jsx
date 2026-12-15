@@ -5,6 +5,8 @@ import { afterEach, expect, test, vi } from "vitest";
 import HomePage from "../src/components/HomePage.jsx";
 import { fetchCities, fetchCountries } from "../src/services/cityCatalogService.js";
 
+// AI-assisted - see AI-USAGE.md #7
+// give each render a fresh cache and turn off retries for predictable error tests
 function render(ui) {
   const queryClient = new QueryClient({
     defaultOptions: {
