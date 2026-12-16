@@ -52,3 +52,9 @@ Markers in code: `// AI-assisted - see AI-USAGE.md #<n>`.
 - **Files:** `src/queries/destinationQueries.js`, `DestinationDetailsRoute.jsx`, `DestinationCard.jsx`, `Wishlist.jsx`, `tests/WishlistPrefetch.test.jsx`, `tests/Wishlist.test.jsx`, `tests/DestinationDetailsRoute.test.jsx`
 - **Prompt:** Shared the M4 requirements, Rameen's TanStack Query PR and the current DestinationDetailsRoute.jsx, then asked for help building prefetching from the Wishlist.
 - **Kept/changed:** I reviewed the updated tests individually to understand what each one was checking and how it related to the M4 requirements. I checked the expected behaviour for wishlist prefetching, caching, and destination details, then ran the tests to confirm they passed. Most tests were kept as provided, with only minor tweaks needed.
+
+### #9 - Cache Demo Page
+- **Date:** 2026-12-14 · **Member:** Daniel Allen · **Tool:** Inkling 2 Mini
+- **Files:** `cache_test.tsx`
+- **Prompt:** `Add two side-by-side text areas with a label underneath them to show the timing of an API call uncached vs cached, and a button to run the test` (followed by the content of `cache_test.tsx`)
+- **Kept/changed:** Kept the general structure of the output and a status field, removed hardcoded values, restructured the layout (it generated everything in a row), made it match the styling of other pages, implemented API logic, added input fields and validation, added class names and ids, added state logic. (Basically the entire thing is different, outside of a status field and the basic structure `<div><textarea/></div>`)

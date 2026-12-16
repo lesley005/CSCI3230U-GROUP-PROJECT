@@ -40,16 +40,21 @@ const OVERPASS_ENDPOINTS: [string, string][] = [
 
 async function on_overpass_request(req: Request, res: Response) {
   const { query } = req.body as { query: string };
-  if (overpass_cache.has(query)) {
-    console.log(`Cache hit: ${query.substring(0, 100)}...`);
-    const cached_data = overpass_cache.get(query);
-    const current_date = Date.now();
-    if (current_date <= cached_data[0]) {
-      return res.json(cached_data[1]);
+  const skip_cache = Object.entries(req.headers).find((entry) => entry[0].toLowerCase() === "bypass-cache" && entry[1].toString().toLowerCase() === "true");
+  if (!skip_cache) {
+    if (overpass_cache.has(query)) {
+      console.log(`Cache hit: ${query.substring(0, 100)}...`);
+      const cached_data = overpass_cache.get(query);
+      const current_date = Date.now();
+      if (current_date <= cached_data[0]) {
+        return res.json(cached_data[1]);
+      }
+      console.log("Cached data expired, refreshing...");
+    } else {
+      console.log(`Cache miss: ${query.substring(0, 100)}...`);
     }
-    console.log("Cached data expired, refreshing...");
   } else {
-    console.log(`Cache miss: ${query.substring(0, 100)}...`);
+    console.log(`Cache skipped: ${query.substring(0, 100)}...`);
   }
 
   for (const endpoint of OVERPASS_ENDPOINTS) {
@@ -67,8 +72,10 @@ async function on_overpass_request(req: Request, res: Response) {
       );
       // console.log(response);
       if (response.data && response.data.elements) {
-        const expiration_date = Date.now() + CACHE_EXPIRATION;
-        overpass_cache.set(query, [expiration_date, response.data]);
+        if (!skip_cache) {
+          const expiration_date = Date.now() + CACHE_EXPIRATION;
+          overpass_cache.set(query, [expiration_date, response.data]);
+        }
         return res.json(response.data);
       }
     } catch (error: any) {
@@ -83,6 +90,7 @@ async function on_overpass_request(req: Request, res: Response) {
 const ALLOWED_WIKI_DOMAINS = new Set(["en.wikipedia.org", "commons.wikimedia.org"]);
 
 async function on_wiki_request(req: Request, res: Response) {
+  const skip_cache = Object.entries(req.headers).find((entry) => entry[0].toLowerCase() === "bypass-cache" && entry[1].toString().toLowerCase() === "true");
   const domain = String(req.query.domain || "").trim();
   if (!ALLOWED_WIKI_DOMAINS.has(domain)) {
     return res.status(400).json({ error: "Invalid Wikimedia domain." });
@@ -90,17 +98,20 @@ async function on_wiki_request(req: Request, res: Response) {
 
   const { domain: _ignored, ...wikiParams } = req.query;
   const cache_key = `${domain}?${new URLSearchParams(wikiParams as Record<string, string>).toString()}`;
-
-  if (wiki_cache.has(cache_key)) {
-    console.log(`Cache hit: ${cache_key.substring(0, 100)}...`);
-    const cached_data = wiki_cache.get(cache_key);
-    const current_date = Date.now();
-    if (current_date <= cached_data[0]) {
-      return res.json(cached_data[1]);
+  if (!skip_cache) {
+    if (wiki_cache.has(cache_key)) {
+      console.log(`Cache hit: ${cache_key.substring(0, 100)}...`);
+      const cached_data = wiki_cache.get(cache_key);
+      const current_date = Date.now();
+      if (current_date <= cached_data[0]) {
+        return res.json(cached_data[1]);
+      }
+      console.log("Cached data expired, refreshing...");
+    } else {
+      console.log(`Cache miss: ${cache_key.substring(0, 100)}...`);
     }
-    console.log("Cached data expired, refreshing...");
   } else {
-    console.log(`Cache miss: ${cache_key.substring(0, 100)}...`);
+    console.log(`Cache skipped: ${cache_key.substring(0, 100)}...`);
   }
 
   try {
@@ -112,8 +123,10 @@ async function on_wiki_request(req: Request, res: Response) {
       timeout: 6000,
     });
     if (response.data && !response.data.error) {
-      const expiration_date = Date.now() + CACHE_EXPIRATION;
-      wiki_cache.set(cache_key, [expiration_date, response.data]);
+      if (!skip_cache) {
+        const expiration_date = Date.now() + CACHE_EXPIRATION;
+        wiki_cache.set(cache_key, [expiration_date, response.data]);
+      }
       return res.json(response.data);
     }
     return res.status(502).json({ error: response.data?.error?.info || "Wiki API error." });
