@@ -9,3 +9,45 @@
   from = "/destinations/*"
   to = "/index.html"
   status = 200
+
+[[redirects]]
+  from = "/favicon.ico"
+  to = "/resources/images/icon.png"
+  status = 200
+
+[[redirects]]
+  from = "/api/overpass"
+  to = "https://csci3230.duckdns.org/api/overpass"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/wiki"
+  to = "https://csci3230.duckdns.org/api/wiki"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/itinerary"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/itinerary/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/saved"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/saved/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/cache"
+  to = "/index.html"
+  status = 200
