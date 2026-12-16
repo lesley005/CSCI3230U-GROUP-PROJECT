@@ -11,7 +11,8 @@ export async function fetchPointsOfInterest(
   lat: number,
   lon: number,
   radiusMeters: number = 10000,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  bypassCache: boolean = false
 ): Promise<DestinationPointOfInterest[]> {
   const overpassQL =
     `[out:json][timeout:10];` +
@@ -33,12 +34,16 @@ export async function fetchPointsOfInterest(
       controller.abort();
     }, 6500);
 
-    try {
+  try {
+      let headers: { [key: string]: string } = {
+        "Content-Type": "application/json",
+      };
+      if (bypassCache) {
+        headers["Bypass-Cache"] = "true";
+      }
       const response = await fetch(SERVER_URL, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: headers,
         body: JSON.stringify({ query: overpassQL }),
         signal: controller.signal,
       });
