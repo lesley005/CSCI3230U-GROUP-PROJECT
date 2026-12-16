@@ -71,6 +71,7 @@ describe("fetchCountrySafety", () => {
   });
 
   it("returns null when country is not found or when fetch fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
     const mockFetch = vi
       .fn()
       .mockResolvedValueOnce({
