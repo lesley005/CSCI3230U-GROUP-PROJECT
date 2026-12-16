@@ -4,7 +4,9 @@
 
 Live URL: https://classy-alfajores-cdeef6.netlify.app/
 
-Presentation: https://www.youtube.com/watch?v=CdOtM_onyKo
+M4 Presentation Slides: https://docs.google.com/presentation/d/1viqgQ6bFam73q5A0cOWvSgGMjD4WF53yw2I-iMaf2pQ/edit?usp=sharing
+
+M1 Presentation: https://www.youtube.com/watch?v=CdOtM_onyKo
 
 ## Contents
 
