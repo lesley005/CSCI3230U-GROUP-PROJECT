@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { useState } from "react";
 import { fetchPointsOfInterest } from "../services/overpassService";
+import "../cache_test.css"
 import "../style.css";
 function parseLatLon(value: string) {
   try {
@@ -155,8 +156,3 @@ export function CacheTestPage(): React.JSX.Element {
 }
 
 export default CacheTestPage;
-
-const root_element = document.getElementById("cache-test-root");
-if (root_element) {
-  createRoot(root_element).render(<CacheTestPage />);
-}
