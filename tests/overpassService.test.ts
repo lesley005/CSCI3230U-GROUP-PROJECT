@@ -96,6 +96,8 @@ describe("fetchPointsOfInterest", () => {
   });
 
   it("returns an empty array when all Overpass endpoints fail", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
     const mockFetch = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
     vi.stubGlobal("fetch", mockFetch);
 

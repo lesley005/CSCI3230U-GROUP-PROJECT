@@ -45,7 +45,6 @@ export async function fetchPointsOfInterest(
 
 
       const data: OverpassResponse = await response.json();
-      console.log(data);
       signal?.throwIfAborted();
 
       return data.elements

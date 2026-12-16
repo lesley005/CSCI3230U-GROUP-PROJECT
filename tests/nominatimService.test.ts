@@ -38,6 +38,7 @@ describe("searchCityNominatim", () => {
   });
 
   it("throws an error when Nominatim responds with a non-ok status", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
     const mockFetch = vi.fn().mockResolvedValue({
       ok: false,
       statusText: "Too Many Requests"
