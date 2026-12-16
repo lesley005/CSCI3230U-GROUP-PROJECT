@@ -87,7 +87,7 @@ export function CacheTestPage(): React.JSX.Element {
       set_running(false);
     }
   }
-
+  /* AI-Assisted: See AI-USAGE.MD # 9 */
   return (
     <main className="cache-test-main">
       <div className="cache-test-intro">
@@ -151,6 +151,7 @@ export function CacheTestPage(): React.JSX.Element {
       </button>
     </main>
   );
+  /* End AI-Assistance */
 }
 
 export default CacheTestPage;

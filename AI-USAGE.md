@@ -57,4 +57,4 @@ Markers in code: `// AI-assisted - see AI-USAGE.md #<n>`.
 - **Date:** 2026-12-14 · **Member:** Daniel Allen · **Tool:** Inkling 2 Mini
 - **Files:** `cache_test.tsx`
 - **Prompt:** `Add two side-by-side text areas with a label underneath them to show the timing of an API call uncached vs cached, and a button to run the test` (followed by the content of `cache_test.tsx`)
-- **Kept/changed:** Kept the general structure of the output, removed hardcoded values, restructured the layout (it generated everything in a row), made it match the styling of other pages, implemented API logic
+- **Kept/changed:** Kept the general structure of the output and a status field, removed hardcoded values, restructured the layout (it generated everything in a row), made it match the styling of other pages, implemented API logic, added input fields and validation, added class names and ids, added state logic. (Basically the entire thing is different, outside of a status field and the basic structure `<div><textarea/></div>`)
